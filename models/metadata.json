@@ -1,0 +1,80 @@
+{
+  "best_model": "xgboost",
+  "target": "uhi_intensity_c",
+  "feature_columns": [
+    "ndvi",
+    "built_up_pct",
+    "water_proximity_km",
+    "elevation_m",
+    "pop_density_per_km2",
+    "doy_sin",
+    "doy_cos",
+    "is_monsoon",
+    "years_since_2015",
+    "month",
+    "humidity_pct",
+    "wind_speed_kmh",
+    "solar_rad_wm2",
+    "et0_mm",
+    "temp_lag1",
+    "temp_roll3",
+    "temp_roll7",
+    "rain_roll7",
+    "uhi_lag1",
+    "humidity_roll3",
+    "wind_roll3",
+    "built_x_low_ndvi",
+    "green_water_index",
+    "urbanization_pressure",
+    "heat_index",
+    "solar_urban_heat"
+  ],
+  "n_features": 26,
+  "data_source": "real",
+  "data_file": "bangalore_real_daily.csv",
+  "data_sha256": "248d2e3720ed158ee0f7595d9a3ef203523efabc2635912b116b9e7f74c4c38a",
+  "data_range": [
+    "2015-01-01",
+    "2024-12-31"
+  ],
+  "train_years": [
+    2015,
+    2021
+  ],
+  "val_years": [
+    2022,
+    2023
+  ],
+  "test_year": 2024,
+  "rows_total": 65736,
+  "rows_train": 46008,
+  "rows_val": 13140,
+  "rows_test": 6588,
+  "test_mae": 0.12706714500394903,
+  "test_rmse": 0.17287134454906064,
+  "test_r2": 0.990594809987139,
+  "val_mae": 0.12860163078058987,
+  "val_rmse": 0.17738991939723459,
+  "val_r2": 0.9900930661200594,
+  "train_mae": 0.05510446637274499,
+  "train_rmse": 0.07573408031623304,
+  "train_r2": 0.9982231295584786,
+  "best_params": {
+    "model__subsample": 0.8,
+    "model__reg_lambda": 10.0,
+    "model__reg_alpha": 0,
+    "model__n_estimators": 600,
+    "model__min_child_weight": 20,
+    "model__max_depth": 8,
+    "model__learning_rate": 0.05,
+    "model__colsample_bytree": 1.0
+  },
+  "models_compared": [
+    "xgboost",
+    "hgb",
+    "lightgbm",
+    "ridge",
+    "dummy_mean"
+  ],
+  "generated_at_utc": "2026-12-06T13:42:09+00:00"
+}

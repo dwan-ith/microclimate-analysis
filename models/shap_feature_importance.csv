@@ -1,0 +1,27 @@
+feature,label,mean_abs_shap
+uhi_lag1,Prev-Day UHI Intensity,1.1131812160208647
+ndvi,NDVI (Vegetation Index),0.1884626102819612
+heat_index,Heat Index (Temp × Humidity),0.08157272131208586
+is_monsoon,Monsoon Season Flag,0.0685474760094432
+doy_cos,Day-of-Year Cos,0.06813519615224872
+built_up_pct,Built-up Area %,0.05137502996458503
+green_water_index,Green-Water Cooling Index,0.043833106644433545
+temp_lag1,Prev-Day Temperature,0.042761730967837745
+month,Month,0.040075119858147164
+doy_sin,Day-of-Year Sin,0.03277819391668713
+years_since_2015,Years Since 2015,0.02772183991486848
+humidity_pct,Relative Humidity (%),0.018950830169473857
+solar_rad_wm2,Solar Radiation (Wh/m²/day),0.013494629508313248
+humidity_roll3,3-Day Rolling Humidity,0.012603317639689719
+solar_urban_heat,Solar × Urban Heat Amplifier,0.011585568289053697
+et0_mm,Evapotranspiration (mm),0.009719872966808044
+wind_speed_kmh,Wind Speed (km/h),0.009526975083613519
+rain_roll7,7-Day Rolling Rainfall,0.009118508167886308
+elevation_m,Elevation (m),0.008387615239466623
+water_proximity_km,Water Proximity (km),0.007215197239581111
+urbanization_pressure,Urbanization Pressure Index,0.005666117286740592
+wind_roll3,3-Day Rolling Wind Speed,0.004967397452844003
+temp_roll7,7-Day Rolling Avg Temp,0.003738983654402787
+temp_roll3,3-Day Rolling Avg Temp,0.0028834996452909217
+built_x_low_ndvi,Built-up × Low-NDVI (Concrete Jungle),0.0016170498334193973
+pop_density_per_km2,Population Density,0.0014901222825794767

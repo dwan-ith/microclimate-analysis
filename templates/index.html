@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bengaluru Microclimate Analysis</title>
+
+  <!-- Leaflet.js for map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    /* ══════════════════════════════════════════════════
+   MINIMAL B&W DESIGN TOKENS
+══════════════════════════════════════════════════ */
+    :root {
+      --bg: #ffffff;
+      --bg-alt: #f8f9fa;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --border: #e5e7eb;
+      --border-dark: #d1d5db;
+
+      --black: #000000;
+
+      /* Map UHI Colors (Restored as requested) */
+      --uhi-low: #22c55e;
+      /* Green */
+      --uhi-mid: #f97316;
+      /* Orange */
+      --uhi-high: #ef4444;
+      /* Red */
+      --uhi-vhigh: #7c3aed;
+      /* Purple */
+
+      /* B&W Data Palette for other charts */
+      --data-1: #111827;
+      --data-2: #6b7280;
+      --data-3: #9ca3af;
+      --data-4: #d1d5db;
+
+      --transition: all 0.2s ease;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9em;
+    }
+
+    /* ══════════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════════ */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-brand {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+    }
+
+    .nav-link {
+      padding: 6px 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      border: none;
+      background: none;
+      border-bottom: 2px solid transparent;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      color: var(--text);
+    }
+
+    .nav-link.active {
+      color: var(--text);
+      border-bottom-color: var(--text);
+    }
+
+    .nav-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 2px 8px;
+      border: 1px solid var(--border-dark);
+      background: var(--bg-alt);
+      color: var(--text-muted);
+    }
+
+    /* ══════════════════════════════════════════════════
+   LAYOUT & GRIDS
+══════════════════════════════════════════════════ */
+    .main {
+      padding-top: 56px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .section {
+      display: none;
+      padding: 40px 32px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    .section-title {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .section-sub {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 32px;
+      max-width: 800px;
+    }
+
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 24px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    /* Grids - Fixed the missing grid-5 */
+    .grid {
+      display: grid;
+      gap: 24px;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .grid-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .grid-5 {
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .grid-1-2 {
+      grid-template-columns: 1fr 2fr;
+    }
+
+    .grid-2-1 {
+      grid-template-columns: 2fr 1fr;
+    }
+
+    @media (max-width: 1024px) {
+      .grid-5 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .grid-1-2,
+      .grid-2-1 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+
+      .grid-2,
+      .grid-3,
+      .grid-4,
+      .grid-5 {
+        grid-template-columns: 1fr;
+      }
+
+      .section {
+        padding: 20px 16px;
+      }
+    }
+
+    /* HERO STATS */
+    .stat-card {
+      padding: 16px 20px;
+      border: 1px solid var(--border);
+      background: var(--bg-alt);
+    }
+
+    .stat-card .val {
+      font-size: 28px;
+      font-weight: 700;
+      margin-top: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-card .lbl {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    /* ══════════════════════════════════════════════════
+   MAP
+══════════════════════════════════════════════════ */
+    #map-container {
+      height: 600px;
+      border: 1px solid var(--border);
+      position: relative;
+      background: var(--bg-alt);
+    }
+
+    #blr-map {
+      height: 100%;
+      width: 100%;
+      z-index: 1;
+    }
+
+    .map-controls {
+      display: flex;
+      gap: 16px;
+      align-items: flex-end;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .map-controls label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .map-controls select {
+      border: 1px solid var(--border-dark);
+      background: var(--bg);
+      padding: 6px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .map-legend {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      z-index: 999;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      font-size: 11px;
+      font-weight: 600;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .legend-bar {
+      width: 140px;
+      height: 10px;
+      margin: 8px 0;
+      /* Colorful legend restored */
+      background: linear-gradient(90deg, #22c55e, #f97316, #ef4444, #7c3aed);
+      border: 1px solid var(--border);
+    }
+
+    .legend-labels {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+    }
+
+    .map-year-display {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 999;
+      background: var(--bg);
+      border: 2px solid var(--black);
+      padding: 6px 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      display: none;
+    }
+
+    /* Leaflet Popups */
+    .leaflet-popup-content-wrapper {
+      border-radius: 0 !important;
+      border: 2px solid var(--text) !important;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.1) !important;
+    }
+
+    .popup-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin: 4px 0;
+      border-bottom: 1px dotted var(--border);
+    }
+
+    .popup-row span:last-child {
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ══════════════════════════════════════════════════
+   BUTTONS & INPUTS
+══════════════════════════════════════════════════ */
+    .btn {
+      padding: 6px 14px;
+      border: 1px solid var(--border-dark);
+      background: var(--bg-alt);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      background: var(--border);
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .btn-primary:hover {
+      background: var(--dark-grey);
+    }
+
+    /* ══════════════════════════════════════════════════
+   TABLES
+══════════════════════════════════════════════════ */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 12px 8px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    td {
+      padding: 10px 8px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tr:hover td {
+      background: var(--bg-alt);
+    }
+
+    .badge {
+      font-size: 10px;
+      border: 1px solid var(--border-dark);
+      padding: 2px 6px;
+      background: var(--bg-alt);
+    }
+
+    /* ══════════════════════════════════════════════════
+   STATION SELECTOR
+══════════════════════════════════════════════════ */
+    .station-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 6px;
+      margin-bottom: 24px;
+    }
+
+    .station-btn {
+      padding: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 11px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .station-btn:hover {
+      border-color: var(--text-muted);
+    }
+
+    .station-btn.active {
+      border-color: var(--text);
+      background: var(--text);
+      color: var(--bg);
+      font-weight: 500;
+    }
+
+    /* ══════════════════════════════════════════════════
+   SCENARIO SIMULATOR
+══════════════════════════════════════════════════ */
+    .slider-group {
+      margin-bottom: 16px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .slider-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+    }
+
+    input[type=range] {
+      width: 100%;
+      height: 4px;
+      -webkit-appearance: none;
+      background: var(--border-dark);
+      outline: none;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      background: var(--text);
+      cursor: pointer;
+      border-radius: 50%;
+    }
+
+    .predict-result {
+      border: 2px solid var(--text);
+      padding: 24px;
+      text-align: center;
+      margin-top: 24px;
+    }
+
+    .predict-value {
+      font-size: 56px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      line-height: 1;
+      margin: 8px 0;
+    }
+
+    .predict-unit {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .predict-interp {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      border-bottom: 2px solid var(--text);
+      padding-bottom: 2px;
+    }
+
+    /* ══════════════════════════════════════════════════
+   SHAP / EDA IMAGES
+══════════════════════════════════════════════════ */
+    .shap-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 4px 0;
+    }
+
+    .shap-name {
+      font-size: 12px;
+      width: 180px;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .shap-bar-bg {
+      flex: 1;
+      height: 8px;
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+    }
+
+    .shap-bar-fg {
+      height: 100%;
+      background: var(--text);
+    }
+
+    .shap-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      width: 45px;
+      text-align: right;
+    }
+
+    .img-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .img-wrap {
+      border: 1px solid var(--border);
+      padding: 12px;
+      background: var(--bg);
+    }
+
+    .img-wrap img {
+      width: 100%;
+      display: block;
+      mix-blend-mode: multiply;
+    }
+
+    .img-label {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+
+    .loading {
+      padding: 40px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .text-right {
+      text-align: right;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-brand">Bengaluru Microclimate Analysis</div>
+    <div class="nav-links">
+      <button class="nav-link active" onclick="showSection('hero')" id="nav-hero">Overview</button>
+      <button class="nav-link" onclick="showSection('map')" id="nav-map">Map</button>
+      <button class="nav-link" onclick="showSection('timeseries')" id="nav-timeseries">Time Series</button>
+      <button class="nav-link" onclick="showSection('models')" id="nav-models">Models</button>
+      <button class="nav-link" onclick="showSection('shap')" id="nav-shap">Explainability</button>
+      <button class="nav-link" onclick="showSection('scenario')" id="nav-scenario">Simulator</button>
+      <button class="nav-link" onclick="showSection('future')" id="nav-future">Forecast</button>
+      <button class="nav-link" onclick="showSection('eda')" id="nav-eda">EDA</button>
+    </div>
+    <div class="nav-badge" id="data-source-badge">LOADING...</div>
+  </nav>
+
+  <main class="main">
+
+    <!-- HERO -->
+    <div class="section active" id="section-hero">
+      <h1 class="section-title" style="font-size:32px; margin-bottom: 4px;">Urban Heat Island</h1>
+      <p class="section-sub" id="hero-sub">Loading dataset summary...</p>
+
+      <!-- Grid-5 fixed -->
+      <div class="grid grid-5" style="margin-bottom: 32px;" id="hero-stats">
+        <div class="loading">Loading stats...</div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-title">UHI Intensity - Yearly Trend</div>
+          <div class="chart-wrap" style="height:240px"><canvas id="chart-yearly-uhi"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Mean Temperature - Yearly Trend</div>
+          <div class="chart-wrap" style="height:240px"><canvas id="chart-yearly-temp"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-top:24px">
+        <div class="card">
+          <div class="card-title">UHI Intensity by Category</div>
+          <div class="chart-wrap" style="height:260px"><canvas id="chart-category"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Seasonal Pattern</div>
+          <div class="chart-wrap" style="height:260px"><canvas id="chart-monthly"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:24px; overflow-x: auto;">
+        <div class="card-title">Station Directory</div>
+        <table id="station-table">
+          <thead>
+            <tr>
+              <th>Station</th>
+              <th>Category</th>
+              <th class="text-right">Mean UHI</th>
+              <th class="text-right">Mean Temp</th>
+              <th class="text-right">NDVI</th>
+              <th class="text-right">Built-up</th>
+            </tr>
+          </thead>
+          <tbody id="station-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MAP -->
+    <div class="section" id="section-map">
+      <h2 class="section-title">Microclimate Map</h2>
+      <p class="section-sub">Geospatial distribution of UHI intensity. Use the dropdowns or click Play Timeline to
+        animate.</p>
+
+      <div class="map-controls">
+        <div>
+          <label>Variable</label>
+          <select id="map-var" onchange="updateMap()">
+            <option value="uhi">UHI Intensity (°C)</option>
+            <option value="temp">Mean Temperature (°C)</option>
+            <option value="rainfall">Rainfall (mm)</option>
+          </select>
+        </div>
+        <div>
+          <label>Month</label>
+          <select id="map-month" onchange="updateMap()">
+            <option value="0">All Year</option>
+            <option value="1">Jan</option>
+            <option value="2">Feb</option>
+            <option value="3">Mar</option>
+            <option value="4">Apr</option>
+            <option value="5">May</option>
+            <option value="6">Jun</option>
+            <option value="7">Jul</option>
+            <option value="8">Aug</option>
+            <option value="9">Sep</option>
+            <option value="10">Oct</option>
+            <option value="11">Nov</option>
+            <option value="12">Dec</option>
+          </select>
+        </div>
+        <div>
+          <label>Year</label>
+          <select id="map-year" onchange="updateMap()">
+            <option value="0">All Years</option>
+          </select>
+        </div>
+        <div>
+          <button class="btn btn-primary" onclick="animateYears()" id="anim-btn">Play Timeline</button>
+          <button class="btn" onclick="stopAnimation()" id="stop-btn" style="display:none">Stop</button>
+        </div>
+      </div>
+
+      <div id="map-container">
+        <div id="blr-map"></div>
+        <div class="map-year-display" id="map-year-display"></div>
+        <div class="map-legend">
+          <div style="margin-bottom: 4px;">UHI Intensity</div>
+          <div class="legend-bar"></div>
+          <div class="legend-labels"><span>Low (Cool)</span><span>High (Hot)</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIME SERIES -->
+    <div class="section" id="section-timeseries">
+      <h2 class="section-title">Time Series Explorer</h2>
+      <p class="section-sub">Historical daily data aggregated by month for trend analysis. Select stations below.</p>
+
+      <div class="station-grid" id="station-selector"></div>
+
+      <div class="card" style="margin-bottom:24px">
+        <div
+          style="display:flex;justify-content:space-between;margin-bottom:16px;align-items:center;border-bottom:1px solid var(--border);padding-bottom:8px">
+          <div class="card-title" style="border:none;margin:0;padding:0">Trend Analysis</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary" onclick="setTsVar('uhi', this)">UHI</button>
+            <button class="btn" onclick="setTsVar('temp', this)">Temp</button>
+            <button class="btn" onclick="setTsVar('rainfall', this)">Rainfall</button>
+          </div>
+        </div>
+        <div class="chart-wrap" style="height:350px"><canvas id="chart-timeseries"></canvas></div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card" id="ts-info-card">
+          <div class="card-title">Station Profile</div>
+          <div id="ts-station-info" class="mono text-muted">Select a single station above to view details.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Actual vs Predicted (2024 Test Set)</div>
+          <div class="chart-wrap" style="height:220px"><canvas id="chart-actual-pred"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODELS -->
+    <div class="section" id="section-models">
+      <h2 class="section-title">Model Evaluation</h2>
+      <p class="section-sub">Performance metrics computed on the 2024 held-out test set.</p>
+
+      <div class="grid grid-3" style="margin-bottom:24px">
+        <div class="stat-card">
+          <div class="lbl">Selected Model</div>
+          <div class="val mono" id="best-model-name">-</div>
+        </div>
+        <div class="stat-card">
+          <div class="lbl">Test R² Score</div>
+          <div class="val mono" id="best-r2">-</div>
+        </div>
+        <div class="stat-card">
+          <div class="lbl">Test MAE</div>
+          <div class="val mono" id="best-mae">-</div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card" style="overflow-x:auto;">
+          <div class="card-title">Evaluation Metrics</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th class="text-right">Test MAE</th>
+                <th class="text-right">Test RMSE</th>
+                <th class="text-right">Test R²</th>
+              </tr>
+            </thead>
+            <tbody id="models-tbody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title">RMSE Comparison</div>
+          <div class="chart-wrap" style="height:250px"><canvas id="chart-models-rmse"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHAP -->
+    <div class="section" id="section-shap">
+      <h2 class="section-title">Model Explainability (SHAP)</h2>
+      <p class="section-sub">Analysis of feature contributions to the model's UHI predictions.</p>
+
+      <div class="grid grid-2" style="margin-bottom:24px">
+        <div class="card">
+          <div class="card-title">Feature Importance (Mean |SHAP|)</div>
+          <div id="shap-feature-bars"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Feature Correlation Matrix</div>
+          <div class="chart-wrap" style="height:320px"><canvas id="chart-corr"></canvas></div>
+        </div>
+      </div>
+
+      <div class="img-grid">
+        <div class="img-wrap">
+          <div class="img-label">SHAP Summary Bar</div><img id="shap-bar" src="" style="display:none; width:100%"
+            onload="this.style.display='block'" />
+        </div>
+        <div class="img-wrap">
+          <div class="img-label">SHAP Beeswarm</div><img id="shap-beeswarm" src="" style="display:none; width:100%"
+            onload="this.style.display='block'" />
+        </div>
+      </div>
+      <div class="img-grid" id="shap-dependence-grid" style="margin-top:24px"></div>
+    </div>
+
+    <!-- SCENARIO SIMULATOR -->
+    <div class="section" id="section-scenario">
+      <h2 class="section-title">Scenario Simulator</h2>
+      <p class="section-sub">Adjust parameters to see real-time UHI predictions from the trained model.</p>
+
+      <div class="grid grid-1-2">
+        <div>
+          <div class="card" style="margin-bottom:24px">
+            <div class="card-title">Urban Form</div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Vegetation (NDVI)</span><span class="slider-val" id="val-ndvi">0.30</span>
+              </div>
+              <input type="range" id="sl-ndvi" min="0" max="1" step="0.01" value="0.30"
+                oninput="updateVal('ndvi');livePredict()" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Built-up Area %</span><span class="slider-val" id="val-built">50</span>
+              </div>
+              <input type="range" id="sl-built" min="0" max="100" step="1" value="50"
+                oninput="updateVal('built');livePredict()" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Water Proximity (km)</span><span class="slider-val"
+                  id="val-water">2.0</span></div>
+              <input type="range" id="sl-water" min="0.1" max="10" step="0.1" value="2.0"
+                oninput="updateVal('water');livePredict()" />
+            </div>
+            <div class="slider-group" style="margin-bottom:0">
+              <div class="slider-label"><span>Pop Density (k/km²)</span><span class="slider-val" id="val-pop">10k</span>
+              </div>
+              <input type="range" id="sl-pop" min="100" max="25000" step="100" value="10000"
+                oninput="updateVal('pop');livePredict()" />
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Meteorology</div>
+            <div class="slider-group">
+              <div class="slider-label"><span>Prior Temp (°C)</span><span class="slider-val" id="val-temp">25.0</span>
+              </div>
+              <input type="range" id="sl-temp" min="15" max="40" step="0.5" value="25"
+                oninput="updateVal('temp');livePredict()" />
+            </div>
+            <div class="slider-group" id="group-humidity">
+              <div class="slider-label"><span>Humidity (%)</span><span class="slider-val" id="val-hum">60</span></div>
+              <input type="range" id="sl-hum" min="20" max="100" step="1" value="60"
+                oninput="updateVal('hum');livePredict()" />
+            </div>
+            <div class="slider-group" style="margin-bottom:0">
+              <div class="slider-label"><span>Month</span><span class="slider-val" id="val-month">6</span></div>
+              <input type="range" id="sl-month" min="1" max="12" step="1" value="6"
+                oninput="updateVal('month');livePredict()" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="predict-result">
+            <div class="card-title" style="border:none">Predicted UHI Intensity</div>
+            <div class="predict-value" id="pred-val">-</div>
+            <div class="predict-unit">°C above rural reference</div>
+            <div class="predict-interp" id="pred-interp">Awaiting input...</div>
+          </div>
+
+          <div class="grid grid-2" style="margin-top:24px">
+            <div class="card">
+              <div class="card-title">Intervention Strategies</div>
+              <div class="chart-wrap" style="height:220px"><canvas id="chart-whatif"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-title">Station Sensitivity</div>
+              <div class="chart-wrap" style="height:220px"><canvas id="chart-sens"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORECAST -->
+    <div class="section" id="section-future">
+      <h2 class="section-title">Scenario Forecasts (2025-2035)</h2>
+      <p class="section-sub">Projected UHI trajectories under different urban development paradigms.</p>
+
+      <div class="grid grid-2" style="margin-bottom:24px">
+        <div class="card">
+          <div class="card-title">Absolute Projection</div>
+          <div class="chart-wrap" style="height:300px"><canvas id="chart-projection"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Change vs 2024 Baseline</div>
+          <div class="chart-wrap" style="height:300px"><canvas id="chart-proj-delta"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">2035 Outcomes Summary</div>
+        <div id="projection-summary" class="grid grid-3"></div>
+      </div>
+    </div>
+
+    <!-- EDA -->
+    <div class="section" id="section-eda">
+      <h2 class="section-title">Data Explorer</h2>
+      <p class="section-sub">Static analysis plots generated during model training.</p>
+      <div class="img-grid" id="eda-gallery"></div>
+    </div>
+
+  </main>
+
+  <footer style="max-width:1400px;margin:0 auto;padding:24px 32px;border-top:1px solid var(--border);color:var(--text-muted);font-size:12px;line-height:1.6;">
+    <strong>Data provenance.</strong> Historical meteorology from the Open-Meteo archive (ERA5 reanalysis) and NASA POWER.
+    UHI intensity is derived from a physics-informed land-cover offset model applied to station coordinates; it is not a direct
+    18-sensor measurement. Full source details, endpoints and checksums are in <span class="mono">data/data_manifest.json</span>.
+  </footer>
+
+  <script>
+    // ─────────────────────────────────────────────────────────────
+    // GLOBALS & CONFIG
+    // ─────────────────────────────────────────────────────────────
+    const STATE = {
+      overview: null, heatmapData: null, yearlyStation: null, tsData: {},
+      activeStations: new Set([1]), tsVar: 'uhi', animInterval: null,
+      predictions: null, scenarios: null, shap: null, models: null, corr: null,
+      projection: null, charts: {}, map: null, mapCircles: []
+    };
+
+    // Minimalist B&W Chart.js configuration
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.color = '#4b5563';
+    const CHART_DEFAULTS = {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { usePointStyle: true, boxWidth: 6 } },
+        tooltip: { backgroundColor: '#111827', titleFont: { family: 'JetBrains Mono' }, bodyFont: { family: 'JetBrains Mono' }, padding: 10, cornerRadius: 0 }
+      },
+      scales: {
+        x: { grid: { color: '#f3f4f6' }, border: { display: false } },
+        y: { grid: { color: '#f3f4f6' }, border: { display: false } }
+      }
+    };
+    // B&W Palette
+    const PALETTE = ['#111827', '#4b5563', '#9ca3af', '#d1d5db', '#000000', '#374151', '#6b7280'];
+    const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    function makeChart(id, config) {
+      if (STATE.charts[id]) STATE.charts[id].destroy();
+      const ctx = document.getElementById(id);
+      if (!ctx) return null;
+      STATE.charts[id] = new Chart(ctx, config);
+      return STATE.charts[id];
+    }
+
+    // Colorful UHI Scale for the Map (Restored)
+    function uhi2color(val) {
+      if (val < 0) return '#0ea5e9'; // Cool blue
+      if (val < 1) return '#22c55e'; // Green
+      if (val < 3) return '#f97316'; // Orange
+      if (val < 5) return '#ef4444'; // Red
+      return '#7c3aed'; // Purple
+    }
+
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-link').forEach(b => b.classList.remove('active'));
+      const sec = document.getElementById('section-' + id);
+      const nav = document.getElementById('nav-' + id);
+      if (sec) sec.classList.add('active');
+      if (nav) nav.classList.add('active');
+
+      // Safe loading calls with error catching
+      try {
+        if (id === 'hero' && !STATE.overview) loadOverview();
+        if (id === 'map' && !STATE.heatmapData) loadMap();
+        if (id === 'timeseries' && !STATE.predictions) loadTimeseries();
+        if (id === 'models' && !STATE.models) loadModels();
+        if (id === 'shap' && !STATE.shap) loadShap();
+        if (id === 'scenario' && !STATE.scenarios) loadScenario();
+        if (id === 'future' && !STATE.projection) loadFuture();
+        if (id === 'eda') loadEda();
+      } catch (e) {
+        console.error(`Error loading section ${id}:`, e);
+      }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // HERO OVERVIEW
+    // ─────────────────────────────────────────────────────────────
+    async function loadOverview() {
+      try {
+        const [status, overview] = await Promise.all([
+          fetch('/api/status').then(r => r.json()), fetch('/api/overview').then(r => r.json())
+        ]);
+        document.getElementById('data-source-badge').textContent = status.data_source || 'Real Data';
+        if (overview.error) return;
+        STATE.overview = overview;
+
+        const s = overview.summary;
+        document.getElementById('hero-sub').textContent = s
+          ? `Analysis of ${s.years} years of meteorological data (${s.date_range}) across ${s.n_stations} Bengaluru stations using ensemble machine learning.`
+          : 'Urban heat island analysis for Bengaluru.';
+
+        // Hide the humidity control when the trained model has no humidity feature.
+        const hasHumidity = (overview.meta?.feature_columns || []).includes('humidity_pct');
+        const humGroup = document.getElementById('group-humidity');
+        if (humGroup) humGroup.style.display = hasHumidity ? '' : 'none';
+
+        document.getElementById('hero-stats').innerHTML = [
+          { lbl: 'Mean UHI', val: s.mean_uhi + '°C' }, { lbl: 'Peak UHI', val: s.max_uhi + '°C' },
+          { lbl: 'Stations', val: s.n_stations }, { lbl: 'Data Years', val: s.years },
+          { lbl: 'Model R²', val: overview.meta?.test_r2?.toFixed(3) || '-' }
+        ].map(d => `<div class="stat-card"><div class="lbl">${d.lbl}</div><div class="val mono">${d.val}</div></div>`).join('');
+
+        if (overview.yearly_uhi) {
+          makeChart('chart-yearly-uhi', {
+            type: 'line',
+            data: {
+              labels: overview.yearly_uhi.map(d => d.year),
+              datasets: [{ label: 'Mean UHI', data: overview.yearly_uhi.map(d => d.uhi), borderColor: '#111827', tension: 0.1, pointBackgroundColor: '#111827' }]
+            },
+            options: CHART_DEFAULTS
+          });
+        }
+
+        if (overview.temp_trend) {
+          makeChart('chart-yearly-temp', {
+            type: 'line',
+            data: {
+              labels: overview.temp_trend.map(d => d.year),
+              datasets: [{ label: 'Mean Temp', data: overview.temp_trend.map(d => d.temp), borderColor: '#6b7280', borderDash: [5, 5], pointBackgroundColor: '#6b7280' }]
+            },
+            options: CHART_DEFAULTS
+          });
+        }
+
+        if (overview.category_uhi) {
+          makeChart('chart-category', {
+            type: 'bar',
+            data: {
+              labels: overview.category_uhi.map(d => d.category),
+              datasets: [{ label: 'Mean UHI', data: overview.category_uhi.map(d => d.uhi), backgroundColor: '#111827' }]
+            },
+            options: CHART_DEFAULTS
+          });
+        }
+
+        if (overview.monthly_uhi) {
+          makeChart('chart-monthly', {
+            type: 'bar',
+            data: {
+              labels: MONTH_NAMES,
+              datasets: [{ label: 'Seasonality', data: overview.monthly_uhi.map(d => d.uhi), backgroundColor: '#9ca3af' }]
+            },
+            options: CHART_DEFAULTS
+          });
+        }
+
+        if (overview.stations) {
+          document.getElementById('station-tbody').innerHTML = overview.stations.sort((a, b) => b.mean_uhi - a.mean_uhi).map(st => `
+        <tr>
+          <td><strong>${st.name}</strong></td>
+          <td><span class="badge">${st.category}</span></td>
+          <td class="text-right mono"><strong>${st.mean_uhi}</strong></td>
+          <td class="text-right mono">${st.mean_temp}</td>
+          <td class="text-right mono">${st.ndvi}</td>
+          <td class="text-right mono">${st.built_up_pct}%</td>
+        </tr>
+      `).join('');
+        }
+      } catch (e) { console.error("loadOverview failed", e); }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // MAP
+    // ─────────────────────────────────────────────────────────────
+    async function initLeafletMap() {
+      if (STATE.map) return;
+      STATE.map = L.map('blr-map').setView([12.97, 77.59], 11);
+      // Standard OpenStreetMap base map
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors', maxZoom: 19
+      }).addTo(STATE.map);
+    }
+
+    async function loadMap() {
+      await initLeafletMap();
+      try {
+        const res = await fetch('/api/yearly_station').then(r => r.json());
+        STATE.yearlyStation = res;
+        if (res.years) {
+          const yrSel = document.getElementById('map-year');
+          yrSel.innerHTML = '<option value="0">All Years</option>';
+          res.years.forEach(y => yrSel.innerHTML += `<option value="${y}">${y}</option>`);
+        }
+        updateMap();
+      } catch (e) { console.error(e); }
+    }
+
+    async function updateMap() {
+      const v = document.getElementById('map-var').value;
+      const m = document.getElementById('map-month').value;
+      const y = document.getElementById('map-year').value;
+
+      try {
+        const data = await fetch(`/api/heatmap?month=${m}&year=${y}`).then(r => r.json());
+        STATE.heatmapData = data;
+
+        STATE.mapCircles.forEach(c => c.remove()); STATE.mapCircles = [];
+        if (!data.points) return;
+
+        const vals = data.points.map(p => p[v]);
+        const vmin = Math.min(...vals), vmax = Math.max(...vals);
+
+        data.points.forEach(p => {
+          const val = p[v];
+          const color = v === 'uhi' ? uhi2color(val) : '#111827';
+
+          // Fix: Overlapping map navigation issue
+          // We use a small hollow circle that bounds the station area
+          // but doesn't block the map underneath. And we use bringToFront on hover.
+          const radius = 2500; // Fixed sensible radius
+
+          const circle = L.circle([p.latitude, p.longitude], {
+            radius: radius,
+            color: color,
+            weight: 3,        // Thicker border for visibility
+            fillColor: color,
+            fillOpacity: 0.1, // Highly transparent fill so underlying map is clickable/visible
+            interactive: true
+          }).addTo(STATE.map);
+
+          // Add hover effect to bring the hovered circle to front to fix overlap issues
+          circle.on('mouseover', function (e) { this.setStyle({ weight: 5, fillOpacity: 0.3 }); this.bringToFront(); });
+          circle.on('mouseout', function (e) { this.setStyle({ weight: 3, fillOpacity: 0.1 }); });
+
+          circle.bindPopup(`
+        <div style="font-weight:700;margin-bottom:8px">${p.name}</div>
+        <div class="popup-row"><span>UHI Intensity</span><span>${p.uhi}°C</span></div>
+        <div class="popup-row"><span>Mean Temp</span><span>${p.temp}°C</span></div>
+        <div class="popup-row"><span>Rainfall</span><span>${p.rainfall} mm</span></div>
+        <div class="popup-row"><span>NDVI</span><span>${p.ndvi}</span></div>
+        <div class="popup-row"><span>Built-up</span><span>${p.built_up_pct}%</span></div>
+      `);
+          STATE.mapCircles.push(circle);
+
+          // Also add a tiny solid center dot for exact location
+          const dot = L.circleMarker([p.latitude, p.longitude], {
+            radius: 4, color: '#fff', weight: 1, fillColor: color, fillOpacity: 1, interactive: false
+          }).addTo(STATE.map);
+          STATE.mapCircles.push(dot);
+        });
+      } catch (e) { console.error(e); }
+    }
+
+    function animateYears() {
+      if (STATE.animInterval) return;
+      const yrs = STATE.yearlyStation?.years || [];
+      if (!yrs.length) return;
+      let i = 0;
+      document.getElementById('anim-btn').style.display = 'none';
+      document.getElementById('stop-btn').style.display = 'inline-block';
+      document.getElementById('map-year-display').style.display = 'block';
+
+      STATE.animInterval = setInterval(() => {
+        document.getElementById('map-year').value = yrs[i % yrs.length];
+        document.getElementById('map-year-display').textContent = yrs[i % yrs.length];
+        updateMap();
+        i++;
+        if (i >= yrs.length) stopAnimation();
+      }, 1000);
+    }
+    function stopAnimation() {
+      clearInterval(STATE.animInterval); STATE.animInterval = null;
+      document.getElementById('anim-btn').style.display = 'inline-block';
+      document.getElementById('stop-btn').style.display = 'none';
+      document.getElementById('map-year-display').style.display = 'none';
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // TIME SERIES
+    // ─────────────────────────────────────────────────────────────
+    async function loadTimeseries() {
+      try {
+        if (!STATE.overview) await loadOverview();
+        if (STATE.overview?.stations) {
+          document.getElementById('station-selector').innerHTML = STATE.overview.stations.map(st => `
+        <button class="station-btn ${STATE.activeStations.has(st.station_id) ? 'active' : ''}" id="sb-${st.station_id}" onclick="toggleStation(${st.station_id})">${st.name}</button>
+      `).join('');
+        }
+        STATE.predictions = await fetch('/api/predictions').then(r => r.json());
+        refreshTsChart();
+      } catch (e) { console.error("TS Load:", e); }
+    }
+
+    async function toggleStation(id) {
+      if (STATE.activeStations.has(id)) {
+        if (STATE.activeStations.size === 1) return;
+        STATE.activeStations.delete(id);
+        document.getElementById('sb-' + id)?.classList.remove('active');
+      } else {
+        STATE.activeStations.add(id);
+        document.getElementById('sb-' + id)?.classList.add('active');
+      }
+      refreshTsChart();
+    }
+
+    function setTsVar(v, btn) {
+      STATE.tsVar = v;
+      if (btn) {
+        btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('btn-primary'));
+        btn.classList.add('btn-primary');
+      }
+      refreshTsChart();
+    }
+
+    async function refreshTsChart() {
+      if (STATE.activeStations.size === 0) return;
+      const datasets = [];
+      let i = 0;
+
+      for (const sid of STATE.activeStations) {
+        try {
+          if (!STATE.tsData[sid]) {
+            STATE.tsData[sid] = await fetch(`/api/timeseries/${sid}`).then(r => r.json());
+          }
+          const d = STATE.tsData[sid];
+          if (!d || !d.monthly) continue;
+
+          const c = PALETTE[i % PALETTE.length];
+          datasets.push({
+            label: d.info.name,
+            data: d.monthly.map(m => m[STATE.tsVar]),
+            borderColor: c,
+            backgroundColor: c + '11',
+            fill: STATE.activeStations.size === 1,
+            tension: 0.2,
+            borderWidth: 1.5,
+            pointRadius: 0
+          });
+          i++;
+        } catch (e) { console.warn("Failed TS fetch for sid", sid); }
+      }
+
+      const fSid = [...STATE.activeStations][0];
+      const labels = STATE.tsData[fSid]?.monthly?.map(m => m.ym) || [];
+
+      makeChart('chart-timeseries', {
+        type: 'line', data: { labels, datasets },
+        options: { ...CHART_DEFAULTS, plugins: { legend: { display: datasets.length > 1 } } }
+      });
+
+      // Profile Info
+      if (STATE.activeStations.size === 1 && STATE.tsData[fSid]?.info) {
+        const info = STATE.tsData[fSid].info;
+        document.getElementById('ts-station-info').innerHTML = `CAT: ${info.category}<br>NDVI: ${info.ndvi}<br>BLD: ${info.built_up_pct}%<br>LAT: ${info.latitude.toFixed(4)}<br>LON: ${info.longitude.toFixed(4)}`;
+      } else {
+        document.getElementById('ts-station-info').innerHTML = 'Multiple selected.';
+      }
+
+      // Scatter Actual vs Predicted
+      if (STATE.predictions?.predictions && fSid) {
+        const preds = STATE.predictions.predictions.filter(p => p.station_id === fSid).slice(0, 365);
+        makeChart('chart-actual-pred', {
+          type: 'scatter',
+          data: {
+            datasets: [
+              { label: 'Predicted vs Actual', data: preds.map(p => ({ x: p.uhi_intensity_c, y: p.prediction })), backgroundColor: '#111827', pointRadius: 2 },
+              { label: 'Ideal', data: [{ x: -1, y: -1 }, { x: 10, y: 10 }], type: 'line', borderColor: '#9ca3af', borderDash: [5, 5], pointRadius: 0 }
+            ]
+          },
+          options: { ...CHART_DEFAULTS, scales: { x: { title: { display: true, text: 'Actual' } }, y: { title: { display: true, text: 'Predicted' } } } }
+        });
+      }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // MODELS
+    // ─────────────────────────────────────────────────────────────
+    async function loadModels() {
+      try {
+        const modRes = await fetch('/api/models').then(r => r.json());
+        if (!modRes.meta) return;
+        STATE.models = modRes;
+
+        document.getElementById('best-model-name').textContent = modRes.meta.best_model || '-';
+        document.getElementById('best-r2').textContent = modRes.meta.test_r2?.toFixed(4) || '-';
+        document.getElementById('best-mae').textContent = modRes.meta.test_mae?.toFixed(4) || '-';
+
+        const res = (modRes.results || []).sort((a, b) => a.test_rmse - b.test_rmse);
+        document.getElementById('models-tbody').innerHTML = res.map(r => `
+      <tr>
+        <td><strong>${r.model}</strong>${r.model === modRes.meta.best_model ? ' <span class="badge">BEST</span>' : ''}</td>
+        <td class="text-right mono">${r.test_mae?.toFixed(4)}</td>
+        <td class="text-right mono">${r.test_rmse?.toFixed(4)}</td>
+        <td class="text-right mono"><strong>${r.test_r2?.toFixed(4)}</strong></td>
+      </tr>
+    `).join('');
+
+        makeChart('chart-models-rmse', {
+          type: 'bar',
+          data: {
+            labels: res.map(r => r.model),
+            datasets: [
+              { label: 'Train RMSE', data: res.map(r => r.train_rmse), backgroundColor: '#d1d5db' },
+              { label: 'Test RMSE', data: res.map(r => r.test_rmse), backgroundColor: '#111827' }
+            ]
+          },
+          options: CHART_DEFAULTS
+        });
+      } catch (e) { console.error(e); }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // SHAP & EDA
+    // ─────────────────────────────────────────────────────────────
+    async function loadShap() {
+      try {
+        const [s, c] = await Promise.all([fetch('/api/shap').then(r => r.json()), fetch('/api/correlation').then(r => r.json())]);
+        STATE.shap = s;
+
+        if (s.importance) {
+          const imp = s.importance.sort((a, b) => b.mean_abs_shap - a.mean_abs_shap);
+          const m = imp[0]?.mean_abs_shap || 1;
+          document.getElementById('shap-feature-bars').innerHTML = imp.map(f => `
+        <div class="shap-row">
+          <div class="shap-name">${f.label || f.feature}</div>
+          <div class="shap-bar-bg"><div class="shap-bar-fg" style="width:${(f.mean_abs_shap / m * 100)}%"></div></div>
+          <div class="shap-val">${f.mean_abs_shap.toFixed(3)}</div>
+        </div>
+      `).join('');
+        }
+
+        ['beeswarm', 'bar'].forEach(k => {
+          if (s[k + '_b64']) {
+            const el = document.getElementById(`shap-${k}`);
+            if (el) el.src = 'data:image/png;base64,' + s[k + '_b64'];
+          }
+        });
+
+        const depGrid = document.getElementById('shap-dependence-grid');
+        if (depGrid && Array.isArray(s.dependence)) {
+          depGrid.innerHTML = s.dependence.map(d => `
+            <div class="img-wrap">
+              <div class="img-label">Dependence: ${d.label}</div>
+              <img src="data:image/png;base64,${d.b64}"/>
+            </div>
+          `).join('');
+        }
+
+        if (c.matrix) {
+          const pts = [];
+          c.labels.forEach((r, i) => c.labels.forEach((col, j) => pts.push({ x: j, y: i, v: c.matrix[i][j] })));
+          makeChart('chart-corr', {
+            type: 'scatter',
+            data: {
+              datasets: [{
+                data: pts, pointStyle: 'rect',
+                backgroundColor: ctx => ctx.raw?.v > 0 ? `rgba(17,24,39,${Math.abs(ctx.raw?.v)})` : `rgba(156,163,175,${Math.abs(ctx.raw?.v)})`,
+                pointRadius: 12
+              }]
+            },
+            options: { ...CHART_DEFAULTS, plugins: { legend: { display: false } }, scales: { x: { ticks: { callback: v => c.labels[v]?.slice(0, 6) } }, y: { ticks: { callback: v => c.labels[v]?.slice(0, 10) }, reverse: true } } }
+          });
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    async function loadEda() {
+      try {
+        const eda = await fetch('/api/eda_images').then(r => r.json());
+        const imgs = [['yearly', 'Yearly Trend'], ['category', 'Category Bar'], ['seasonal', 'Seasonality'], ['ndvi_uhi', 'NDVI Scatter'], ['humidity', 'Humidity vs UHI']].filter(([k]) => eda[k]);
+        document.getElementById('eda-gallery').innerHTML = imgs.map(([k, l]) => `<div class="img-wrap"><div class="img-label">${l}</div><img src="data:image/png;base64,${eda[k]}"/></div>`).join('');
+      } catch (e) { console.error(e); }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // SCENARIOS
+    // ─────────────────────────────────────────────────────────────
+    async function loadScenario() {
+      try {
+        STATE.scenarios = await fetch('/api/scenarios').then(r => r.json());
+        livePredict();
+
+        if (STATE.scenarios?.scenarios) {
+          const rows = STATE.scenarios.scenarios;
+          const meanOf = key => rows.reduce((a, r) => a + (Number(r[key]) || 0), 0) / (rows.length || 1);
+          const greenMean = meanOf('greening_delta');
+          const denseMean = meanOf('densification_delta');
+          makeChart('chart-whatif', {
+            type: 'bar',
+            data: {
+              labels: ['Baseline', '+10% NDVI', '+10% Built-up'],
+              datasets: [{
+                label: 'Mean UHI Change (°C)',
+                data: [0, greenMean, denseMean],
+                backgroundColor: ['#d1d5db', '#9ca3af', '#111827']
+              }]
+            },
+            options: {
+              ...CHART_DEFAULTS,
+              plugins: {
+                ...CHART_DEFAULTS.plugins,
+                legend: { display: false },
+                tooltip: {
+                  ...CHART_DEFAULTS.plugins.tooltip,
+                  callbacks: { label: c => `${c.parsed.y >= 0 ? '+' : ''}${c.parsed.y.toFixed(3)} °C` }
+                }
+              }
+            }
+          });
+        }
+
+        if (STATE.scenarios?.scenarios) {
+          const sc = STATE.scenarios.scenarios.slice(0, 10);
+          makeChart('chart-sens', {
+            type: 'bar',
+            data: {
+              labels: sc.map(s => (s.name || '').split(' ')[0]),
+              datasets: [
+                { label: 'Greening', data: sc.map(s => s.greening_delta), backgroundColor: '#d1d5db' },
+                { label: 'Densification', data: sc.map(s => s.densification_delta), backgroundColor: '#111827' }
+              ]
+            }, options: CHART_DEFAULTS
+          });
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    function updateVal(k) {
+      const map = { ndvi: ['sl-ndvi', 'val-ndvi'], built: ['sl-built', 'val-built'], water: ['sl-water', 'val-water'], pop: ['sl-pop', 'val-pop'], temp: ['sl-temp', 'val-temp'], hum: ['sl-hum', 'val-hum'], month: ['sl-month', 'val-month'] };
+      if (!map[k]) return;
+      const el = document.getElementById(map[k][0]);
+      if (!el) return;
+      const v = el.value;
+      document.getElementById(map[k][1]).textContent = k === 'month' ? MONTH_NAMES[v - 1] : v;
+    }
+
+    let pt;
+    function livePredict() {
+      clearTimeout(pt);
+      pt = setTimeout(async () => {
+        try {
+          const body = {
+            ndvi: +document.getElementById('sl-ndvi').value, built_up_pct: +document.getElementById('sl-built').value,
+            water_proximity_km: +document.getElementById('sl-water').value, pop_density_per_km2: +document.getElementById('sl-pop').value,
+            temp_lag1: +document.getElementById('sl-temp').value, humidity_pct: +document.getElementById('sl-hum').value,
+            month: +document.getElementById('sl-month').value, year: 2024
+          };
+          const res = await fetch('/api/predict', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json());
+          if (res.prediction !== undefined) {
+            document.getElementById('pred-val').textContent = res.prediction.toFixed(2);
+            document.getElementById('pred-interp').textContent = res.interpretation;
+          }
+        } catch (e) { console.warn('livePredict error', e); }
+      }, 200);
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // FORECAST
+    // ─────────────────────────────────────────────────────────────
+    async function loadFuture() {
+      try {
+        const res = await fetch('/api/future_projection').then(r => r.json());
+        if (res.error) return;
+        STATE.projection = res;
+        const p = res.projections, b = res.baseline_uhi;
+        const labels = [2024, ...p.bau.map(d => d.year)];
+
+        makeChart('chart-projection', {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Business As Usual', data: [b, ...p.bau.map(d => d.uhi)], borderColor: '#111827', borderDash: [5, 5], tension: 0.1 },
+              { label: 'Green City', data: [b, ...p.green.map(d => d.uhi)], borderColor: '#9ca3af', tension: 0.1 },
+              { label: 'Dense Urban', data: [b, ...p.dense.map(d => d.uhi)], borderColor: '#000000', borderWidth: 3, tension: 0.1 }
+            ]
+          }, options: CHART_DEFAULTS
+        });
+
+        makeChart('chart-proj-delta', {
+          type: 'bar',
+          data: {
+            labels: p.bau.map(d => d.year),
+            datasets: [
+              { label: 'Green', data: p.green.map(d => d.uhi - b), backgroundColor: '#9ca3af' },
+              { label: 'Dense', data: p.dense.map(d => d.uhi - b), backgroundColor: '#111827' }
+            ]
+          }, options: CHART_DEFAULTS
+        });
+
+        const end = p.bau.length - 1;
+        document.getElementById('projection-summary').innerHTML = [
+          { lbl: 'BAU', v: p.bau[end].uhi, d: p.bau[end].uhi - b }, { lbl: 'Green', v: p.green[end].uhi, d: p.green[end].uhi - b }, { lbl: 'Dense', v: p.dense[end].uhi, d: p.dense[end].uhi - b }
+        ].map(c => `
+      <div class="stat-card" style="text-align:center">
+        <div class="lbl">${c.lbl} 2035</div>
+        <div class="val mono">${c.v.toFixed(2)}</div>
+        <div class="lbl" style="margin-top:4px">${c.d > 0 ? '+' : ''}${c.d.toFixed(2)}°C vs 2024</div>
+      </div>
+    `).join('');
+      } catch (e) { console.error(e); }
+    }
+
+    // Init
+    document.addEventListener('DOMContentLoaded', () => {
+      // Trigger initial values for sliders
+      ['ndvi', 'built', 'water', 'pop', 'temp', 'hum', 'month'].forEach(k => updateVal(k));
+      showSection('hero');
+    });
+  </script>
+</body>
+
+</html>

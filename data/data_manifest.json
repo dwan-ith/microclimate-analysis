@@ -1,0 +1,59 @@
+{
+  "source": "real",
+  "dataset_file": "bangalore_real_daily.csv",
+  "providers": [
+    "Open-Meteo Archive API (ERA5 reanalysis daily weather)",
+    "NASA POWER API (relative humidity, dew point, pressure)"
+  ],
+  "endpoints": {
+    "open_meteo": "https://archive-api.open-meteo.com/v1/archive",
+    "nasa_power": "https://power.larc.nasa.gov/api/temporal/daily/point"
+  },
+  "date_range": [
+    "2015-01-01",
+    "2024-12-31"
+  ],
+  "rows": 65754,
+  "stations": 18,
+  "columns": [
+    "date",
+    "temp_mean_c",
+    "temp_min_c",
+    "temp_max_c",
+    "rainfall_mm",
+    "wind_speed_kmh",
+    "solar_rad_wm2",
+    "et0_mm",
+    "station_id",
+    "name",
+    "category",
+    "latitude",
+    "longitude",
+    "ndvi",
+    "built_up_pct",
+    "water_proximity_km",
+    "elevation_m",
+    "pop_density_per_km2",
+    "year",
+    "month",
+    "day_of_year",
+    "uhi_intensity_c",
+    "humidity_pct",
+    "dew_point_c",
+    "surface_pressure_kpa",
+    "wind_speed_2m_ms",
+    "nasa_solar_mj"
+  ],
+  "fetched_at_utc": "2026-12-06T13:11:55+00:00",
+  "sha256": "248d2e3720ed158ee0f7595d9a3ef203523efabc2635912b116b9e7f74c4c38a",
+  "availability": {
+    "temp_mean_c": 1.0,
+    "rainfall_mm": 1.0,
+    "wind_speed_kmh": 1.0,
+    "solar_rad_wm2": 1.0,
+    "et0_mm": 1.0,
+    "humidity_pct": 1.0,
+    "uhi_intensity_c": 1.0
+  },
+  "provenance_note": "Daily weather comes from the Open-Meteo Archive API and NASA POWER. The 18 station-level UHI values are derived from a physics-informed land-cover offset model (built-up %, NDVI, water proximity, elevation) applied to the real temperature field; they are not direct measurements from 18 physical sensors. See docs.md section 4."
+}

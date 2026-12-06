@@ -1,0 +1,20 @@
+Scenario analysis (mean predicted UHI intensity by station)
+
+04 MG Road CBD                  | base= 5.81 | +greening= -0.23 | +densification= +0.00
+07 Indiranagar                  | base= 4.70 | +greening= -0.02 | +densification= +0.00
+08 Koramangala                  | base= 4.70 | +greening= -0.09 | +densification= +0.00
+09 Whitefield                   | base= 4.53 | +greening= -0.10 | +densification= +0.04
+10 Electronic City              | base= 4.41 | +greening= -0.05 | +densification= +0.08
+11 Sarjapur Road                | base= 4.12 | +greening= -0.09 | +densification= +0.14
+16 RR Nagar                     | base= 3.83 | +greening= -0.18 | +densification= +0.00
+06 Jayanagar                    | base= 3.80 | +greening= -0.18 | +densification= +0.14
+05 Malleshwaram                 | base= 3.58 | +greening= -0.16 | +densification= +0.12
+15 Banashankari                 | base= 3.46 | +greening= -0.10 | +densification= +0.02
+12 Bellandur                    | base= 3.46 | +greening= -0.02 | +densification= +0.14
+17 JP Nagar                     | base= 3.44 | +greening= -0.10 | +densification= +0.09
+14 Yelahanka                    | base= 2.73 | +greening= -0.29 | +densification= +0.06
+13 Hebbal                       | base= 2.51 | +greening= -0.00 | +densification= +0.06
+18 Devanahalli Periurban        | base= 1.70 | +greening= -0.76 | +densification= +0.00
+03 Cubbon Park                  | base= 0.51 | +greening= -0.31 | +densification= +0.00
+01 Bannerghatta Forest Edge     | base= 0.00 | +greening= -0.00 | +densification= +0.00
+02 Lalbagh Botanical Garden     | base=-0.38 | +greening= +0.01 | +densification= +0.00

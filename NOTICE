@@ -1,0 +1,31 @@
+Bengaluru Microclimate ML
+Copyright 2025 The Bengaluru Microclimate ML contributors
+
+This product includes data derived from the following third-party sources.
+The Apache-2.0 license in LICENSE applies to the source code and original
+analysis in this repository. It does not relicense the upstream data, which
+remains subject to each provider's own terms.
+
+1. Open-Meteo (https://open-meteo.com/)
+   Historical weather variables (temperature, relative humidity, precipitation,
+   wind speed, shortwave radiation, ET0) obtained from the Open-Meteo
+   Historical Weather API, which uses ECMWF ERA5 / ERA5-Land reanalysis.
+   Data license: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+
+2. NASA POWER (https://power.larc.nasa.gov/)
+   Meteorological and solar variables obtained from the NASA Prediction Of
+   Worldwide Energy Resources project. NASA data are made available free of
+   charge and without restriction; users are requested to acknowledge NASA
+   POWER as the source. See the NASA POWER data access policy:
+   https://power.larc.nasa.gov/docs/services/api/
+
+3. UHI derivation
+   Urban Heat Island (UHI) intensity in this dataset is not measured directly
+   by a physical sensor network. It is derived by applying a documented,
+   physics-informed land-cover offset model to station coordinates and
+   land-cover attributes, anchored to the gridded weather data. This limitation
+   is documented in README.md and data/data_manifest.json.
+
+Station coordinates, land-cover attributes (NDVI, built-up fraction, water
+proximity, population density, elevation) and the UHI offset model are part of
+this repository's original analysis.
