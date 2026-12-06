@@ -2,8 +2,7 @@
 
 An end-to-end machine-learning project that quantifies, predicts, explains, and
 simulates Urban Heat Island (UHI) intensity across 18 locations in Bengaluru,
-India. It ships a trained model, a Flask + Chart.js dashboard, explainability
-artifacts, and a documented real-data pipeline.
+India.
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
