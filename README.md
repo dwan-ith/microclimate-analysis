@@ -7,14 +7,6 @@ artifacts, and a documented real-data pipeline.
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-> **Important — what is “real” here.** The daily weather (temperature, rainfall,
-> humidity, wind, solar radiation, ET0) comes from the **Open-Meteo Archive**
-> (ERA5 reanalysis) and **NASA POWER** APIs. The 18 station-level UHI values are
-> **derived** from a documented, physics-informed land-cover offset model applied
-> to that real temperature field. They are *not* direct readings from 18 physical
-> sensors. Full provenance, endpoints and checksums are in
-> [`data/data_manifest.json`](data/data_manifest.json) and [`docs.md`](docs.md).
-
 ## Highlights
 
 - **65,754 daily records** across **18 stations**, **2015-01-01 → 2024-12-31**.
